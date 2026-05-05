@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ERA MEDIA</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@400;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --yellow: #FFD600;
+      --yellow-light: #FFF176;
+      --yellow-dark: #F9A825;
+      --white: #FFFFFF;
+      --off-white: #FFFDE7;
+      --black: #0A0A0A;
+      --gray: #555;
+      --gray-light: #f5f5f5;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Syne', sans-serif;
+      background: var(--white);
+      color: var(--black);
+      overflow-x: hidden;
+    }
+
+    /* ── CURSOR ── */
+    body { cursor: none; }
+    #cursor {
+      width: 14px; height: 14px;
+      background: var(--yellow);
+      border-radius: 50%;
+      position: fixed;
+      top: 0; left: 0;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: transform 0.1s ease, width 0.2s, height 0.2s, background 0.2s;
+    }
+    #cursor-ring {
+      width: 36px; height: 36px;
+      border: 2px solid var(--yellow);
+      border-radius: 50%;
+      position: fixed;
+      top: 0; left: 0;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: left 0.12s ease, top 0.12s ease, width 0.2s, height 0.2s;
+      opacity: 0.6;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 48px;
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(14px);
+      border-bottom: 2px solid var(--yellow);
+    }
+
+    .logo-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .logo-icon {
+      width: 46px; height: 46px;
+      background: var(--yellow);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 3px 3px 0 var(--black);
+    }
+    .logo-icon svg { width: 28px; height: 28px; }
+
+    .logo-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1;
+    }
+    .logo-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 26px;
+      letter-spacing: 3px;
+      color: var(--black);
+    }
+    .logo-sub {
+      font-family: 'Space Mono', monospace;
+      font-size: 9px;
+      color: var(--gray);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 36px;
+      list-style: none;
+    }
+    .nav-links a {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--black);
+      text-decoration: none;
+      position: relative;
+      transition: color 0.2s;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      left: 0; bottom: -3px;
+      width: 0; height: 2px;
+      background: var(--yellow);
+      transition: width 0.3s ease;
+    }
+    .nav-links a:hover::after { width: 100%; }
+    .nav-links a:hover { color: var(--yellow-dark); }
+
+    .nav-cta {
+      background: var(--yellow);
+      color: var(--black);
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 10px 22px;
+      border: 2px solid var(--black);
+      box-shadow: 3px 3px 0 var(--black);
+      text-decoration: none;
+      font-weight: 700;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .nav-cta:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 5px 5px 0 var(--black);
+    }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding: 140px 48px 80px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Tokenomic animated background */
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      z-index: 0;
+    }
+    .token-orbit {
+      position: absolute;
+      border-radius: 50%;
+      border: 1.5px dashed rgba(255,214,0,0.3);
+      animation: orbit-spin linear infinite;
+    }
+    .token-orbit:nth-child(1) { width: 520px; height: 520px; top: -100px; right: -80px; animation-duration: 24s; }
+    .token-orbit:nth-child(2) { width: 320px; height: 320px; top: 0; right: 60px; animation-duration: 16s; animation-direction: reverse; border-color: rgba(255,214,0,0.15); }
+    .token-orbit:nth-child(3) { width: 700px; height: 700px; top: -200px; right: -200px; animation-duration: 38s; border-color: rgba(255,214,0,0.08); }
+
+    @keyframes orbit-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+    .token-dot {
+      position: absolute;
+      width: 10px; height: 10px;
+      background: var(--yellow);
+      border-radius: 50%;
+      animation: float-dot ease-in-out infinite;
+      box-shadow: 0 0 14px var(--yellow);
+    }
+    @keyframes float-dot {
+      0%, 100% { transform: translateY(0) scale(1); opacity: 0.7; }
+      50% { transform: translateY(-20px) scale(1.3); opacity: 1; }
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 780px;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--yellow);
+      border: 2px solid var(--black);
+      box-shadow: 3px 3px 0 var(--black);
+      padding: 6px 16px;
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      font-weight: 700;
+      margin-bottom: 32px;
+      animation: badge-pop 0.6s cubic-bezier(0.34,1.56,0.64,1) 0.2s both;
+    }
+    .badge-dot { width: 8px; height: 8px; background: var(--black); border-radius: 50%; animation: pulse-dot 1.5s ease-in-out infinite; }
+    @keyframes pulse-dot { 0%,100%{transform:scale(1)} 50%{transform:scale(1.4)} }
+    @keyframes badge-pop { from{opacity:0;transform:scale(0.8) translateY(10px)} to{opacity:1;transform:scale(1) translateY(0)} }
+
+    .hero-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(72px, 10vw, 140px);
+      line-height: 0.9;
+      letter-spacing: 4px;
+      color: var(--black);
+      animation: title-slide 0.8s cubic-bezier(0.25,0.46,0.45,0.94) 0.4s both;
+    }
+    .hero-title .highlight {
+      color: var(--yellow);
+      -webkit-text-stroke: 2px var(--black);
+      display: inline-block;
+      position: relative;
+    }
+    .hero-title .highlight::after {
+      content: attr(data-text);
+      position: absolute;
+      left: 4px; top: 4px;
+      color: transparent;
+      -webkit-text-stroke: 2px rgba(0,0,0,0.08);
+      z-index: -1;
+    }
+    @keyframes title-slide { from{opacity:0;transform:translateY(40px)} to{opacity:1;transform:translateY(0)} }
+
+    .hero-desc {
+      font-size: 17px;
+      line-height: 1.8;
+      color: var(--gray);
+      max-width: 520px;
+      margin: 28px 0 44px;
+      animation: title-slide 0.8s cubic-bezier(0.25,0.46,0.45,0.94) 0.6s both;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      animation: title-slide 0.8s cubic-bezier(0.25,0.46,0.45,0.94) 0.8s both;
+    }
+
+    .btn-primary {
+      background: var(--black);
+      color: var(--yellow);
+      font-family: 'Space Mono', monospace;
+      font-size: 12px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 16px 32px;
+      border: 2px solid var(--black);
+      box-shadow: 5px 5px 0 var(--yellow);
+      text-decoration: none;
+      font-weight: 700;
+      transition: transform 0.15s, box-shadow 0.15s;
+      display: inline-block;
+    }
+    .btn-primary:hover { transform: translate(-3px,-3px); box-shadow: 8px 8px 0 var(--yellow); }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--black);
+      font-family: 'Space Mono', monospace;
+      font-size: 12px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 16px 32px;
+      border: 2px solid var(--black);
+      box-shadow: 5px 5px 0 var(--black);
+      text-decoration: none;
+      font-weight: 700;
+      transition: transform 0.15s, box-shadow 0.15s, background 0.2s;
+      display: inline-block;
+    }
+    .btn-secondary:hover { background: var(--yellow); transform: translate(-3px,-3px); box-shadow: 8px 8px 0 var(--black); }
+
+    /* ── TOKENOMICS VISUAL ── */
+    .hero-visual {
+      position: absolute;
+      right: 60px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 2;
+      animation: title-slide 1s ease 1s both;
+    }
+
+    .token-card {
+      width: 300px;
+      background: var(--white);
+      border: 2px solid var(--black);
+      box-shadow: 8px 8px 0 var(--yellow);
+      padding: 28px;
+      position: relative;
+    }
+    .token-card-title {
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--gray);
+      margin-bottom: 20px;
+    }
+    .token-ring-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 22px;
+    }
+    .token-chart {
+      width: 140px; height: 140px;
+      position: relative;
+    }
+    .token-chart svg { width: 100%; height: 100%; animation: spin-slow 20s linear infinite; }
+    @keyframes spin-slow { from{transform:rotate(0)} to{transform:rotate(360deg)} }
+    .token-center {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%,-50%);
+      text-align: center;
+    }
+    .token-center-value {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 28px;
+      line-height: 1;
+      color: var(--black);
+    }
+    .token-center-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 8px;
+      color: var(--gray);
+      letter-spacing: 1px;
+    }
+    .token-legend { display: flex; flex-direction: column; gap: 10px; }
+    .legend-row { display: flex; align-items: center; justify-content: space-between; }
+    .legend-dot-label { display: flex; align-items: center; gap: 8px; }
+    .legend-dot { width: 10px; height: 10px; border-radius: 3px; border: 1.5px solid var(--black); }
+    .legend-name { font-family: 'Space Mono', monospace; font-size: 9px; letter-spacing: 1px; color: var(--black); }
+    .legend-pct { font-family: 'Bebas Neue', sans-serif; font-size: 15px; color: var(--black); }
+
+    /* ── SECTIONS ── */
+    section { padding: 100px 48px; }
+
+    .section-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--yellow-dark);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .section-label::before {
+      content: '';
+      width: 30px; height: 2px;
+      background: var(--yellow);
+    }
+
+    .section-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(40px, 5vw, 72px);
+      letter-spacing: 2px;
+      line-height: 1;
+      color: var(--black);
+      margin-bottom: 20px;
+    }
+
+    /* ── ABOUT ── */
+    #about { background: var(--off-white); border-top: 3px solid var(--yellow); border-bottom: 3px solid var(--yellow); }
+    .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; max-width: 1100px; margin: 0 auto; }
+    .about-text p { font-size: 16px; line-height: 1.9; color: var(--gray); margin-bottom: 18px; }
+    .about-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .stat-box {
+      background: var(--white);
+      border: 2px solid var(--black);
+      box-shadow: 4px 4px 0 var(--yellow);
+      padding: 22px;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .stat-box:hover { transform: translate(-2px,-2px); box-shadow: 6px 6px 0 var(--yellow); }
+    .stat-value { font-family: 'Bebas Neue', sans-serif; font-size: 44px; color: var(--yellow-dark); line-height: 1; }
+    .stat-label { font-family: 'Space Mono', monospace; font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--gray); margin-top: 4px; }
+
+    /* ── SERVICES ── */
+    #services { background: var(--white); }
+    .services-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; max-width: 1100px; margin: 60px auto 0; }
+    .service-card {
+      border: 2px solid var(--black);
+      padding: 36px 28px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s, box-shadow 0.2s;
+      background: var(--white);
+    }
+    .service-card::before {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0;
+      width: 100%; height: 4px;
+      background: var(--yellow);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.3s ease;
+    }
+    .service-card:hover::before { transform: scaleX(1); }
+    .service-card:hover { transform: translateY(-6px); box-shadow: 0 14px 40px rgba(0,0,0,0.08); }
+    .service-icon {
+      width: 52px; height: 52px;
+      background: var(--yellow);
+      border: 2px solid var(--black);
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 22px;
+      font-size: 22px;
+    }
+    .service-name { font-family: 'Bebas Neue', sans-serif; font-size: 26px; letter-spacing: 1px; margin-bottom: 12px; }
+    .service-desc { font-size: 14px; line-height: 1.7; color: var(--gray); }
+
+    /* ── TOKENOMICS SECTION ── */
+    #tokenomics { background: var(--black); color: var(--white); position: relative; overflow: hidden; }
+    #tokenomics .section-label { color: var(--yellow); }
+    #tokenomics .section-label::before { background: var(--yellow); }
+    #tokenomics .section-title { color: var(--white); }
+
+    .tknm-bg {
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 80% 50%, rgba(255,214,0,0.07) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    .tknm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; max-width: 1100px; margin: 60px auto 0; }
+
+    .tknm-bars { display: flex; flex-direction: column; gap: 18px; }
+    .tknm-bar-row { display: flex; flex-direction: column; gap: 6px; }
+    .tknm-bar-header { display: flex; justify-content: space-between; }
+    .tknm-bar-name { font-family: 'Space Mono', monospace; font-size: 11px; letter-spacing: 1px; color: #ccc; }
+    .tknm-bar-pct { font-family: 'Bebas Neue', sans-serif; font-size: 18px; color: var(--yellow); }
+    .tknm-bar-track {
+      height: 8px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .tknm-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--yellow-dark), var(--yellow));
+      border-radius: 4px;
+      width: 0;
+      transition: width 1.4s cubic-bezier(0.25,0.46,0.45,0.94);
+    }
+
+    .tknm-info { display: flex; flex-direction: column; gap: 20px; }
+    .tknm-info-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,214,0,0.2);
+      padding: 22px 26px;
+      position: relative;
+    }
+    .tknm-info-card::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 3px;
+      background: var(--yellow);
+    }
+    .tknm-info-label { font-family: 'Space Mono', monospace; font-size: 9px; letter-spacing: 2px; color: rgba(255,255,255,0.4); margin-bottom: 6px; }
+    .tknm-info-value { font-family: 'Bebas Neue', sans-serif; font-size: 28px; color: var(--yellow); }
+    .tknm-info-sub { font-size: 13px; color: rgba(255,255,255,0.5); margin-top: 4px; }
+
+    /* floating coins */
+    .floating-coins { position: absolute; pointer-events: none; inset: 0; }
+    .f-coin {
+      position: absolute;
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: var(--yellow);
+      border: 2px solid rgba(255,255,255,0.2);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 13px;
+      color: var(--black);
+      animation: coin-float ease-in-out infinite;
+      opacity: 0.15;
+    }
+    @keyframes coin-float {
+      0%,100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-30px) rotate(180deg); }
+    }
+
+    /* ── SOCIAL / CTA ── */
+    #connect {
+      background: var(--yellow);
+      border-top: 3px solid var(--black);
+      text-align: center;
+      padding: 100px 48px;
+    }
+    #connect .section-title { color: var(--black); }
+    #connect .section-label { justify-content: center; }
+    #connect .section-label::before { display: none; }
+    .connect-desc { font-size: 17px; color: rgba(0,0,0,0.65); max-width: 500px; margin: 20px auto 48px; line-height: 1.8; }
+
+    .social-links { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; }
+    .social-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--black);
+      color: var(--yellow);
+      font-family: 'Space Mono', monospace;
+      font-size: 12px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 16px 28px;
+      border: 2px solid var(--black);
+      box-shadow: 5px 5px 0 rgba(0,0,0,0.25);
+      text-decoration: none;
+      font-weight: 700;
+      transition: transform 0.15s, box-shadow 0.15s, background 0.2s, color 0.2s;
+    }
+    .social-btn:hover { background: var(--white); color: var(--black); transform: translate(-3px,-3px); box-shadow: 8px 8px 0 rgba(0,0,0,0.25); }
+    .social-btn svg { width: 18px; height: 18px; fill: currentColor; }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--black);
+      color: rgba(255,255,255,0.4);
+      text-align: center;
+      padding: 32px 48px;
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 1px;
+      border-top: 3px solid var(--yellow);
+    }
+    footer span { color: var(--yellow); }
+
+    /* ── SCROLL REVEAL ── */
+    .reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.7s ease, transform 0.7s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 900px) {
+      nav { padding: 14px 24px; }
+      .nav-links { display: none; }
+      .hero { padding: 120px 24px 60px; }
+      .hero-visual { display: none; }
+      .about-grid, .tknm-grid { grid-template-columns: 1fr; gap: 36px; }
+      .services-grid { grid-template-columns: 1fr; }
+      section { padding: 70px 24px; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo-group">
+    <div class="logo-icon">
+      <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- E shape -->
+        <rect x="4" y="5" width="4" height="18" fill="#0A0A0A"/>
+        <rect x="4" y="5" width="14" height="4" fill="#0A0A0A"/>
+        <rect x="4" y="12" width="11" height="4" fill="#0A0A0A"/>
+        <rect x="4" y="19" width="14" height="4" fill="#0A0A0A"/>
+        <!-- M shape -->
+        <rect x="20" y="5" width="4" height="18" fill="#0A0A0A"/>
+        <!-- lightning bolt accent -->
+        <polygon points="17,5 13,15 16,15 12,23 20,11 17,11" fill="#0A0A0A" opacity="0.4"/>
+      </svg>
+    </div>
+    <div class="logo-text">
+      <span class="logo-title">ERA MEDIA</span>
+      <span class="logo-sub">Digital Presence</span>
+    </div>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#tokenomics">Tokenomics</a></li>
+    <li><a href="#connect">Connect</a></li>
+  </ul>
+  <a href="#connect" class="nav-cta">Get In Touch</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg">
+    <div class="token-orbit"></div>
+    <div class="token-orbit"></div>
+    <div class="token-orbit"></div>
+    <div class="token-dot" style="left:12%;top:30%;animation-duration:4s;animation-delay:0s;width:8px;height:8px"></div>
+    <div class="token-dot" style="left:20%;top:70%;animation-duration:6s;animation-delay:1s;width:12px;height:12px"></div>
+    <div class="token-dot" style="left:5%;top:55%;animation-duration:5s;animation-delay:2s;width:6px;height:6px"></div>
+    <div class="token-dot" style="left:45%;top:20%;animation-duration:7s;animation-delay:0.5s;width:10px;height:10px"></div>
+  </div>
+
+  <div class="hero-content">
+    <div class="hero-badge">
+      <span class="badge-dot"></span>
+      Web3 · Media · Digital Strategy
+    </div>
+    <h1 class="hero-title">
+      SHAPING<br>
+      THE <span class="highlight" data-text="DIGITAL">DIGITAL</span><br>
+      ERA
+    </h1>
+    <p class="hero-desc">
+      Empowering brands, communities, and creators with bold media strategies, Web3 insight, and tokenomic intelligence. Welcome to the new era.
+    </p>
+    <div class="hero-actions">
+      <a href="#services" class="btn-primary">Explore Services</a>
+      <a href="#connect" class="btn-secondary">Connect Now</a>
+    </div>
+  </div>
+
+  <!-- Token card -->
+  <div class="hero-visual">
+    <div class="token-card">
+      <div class="token-card-title">// Token Distribution</div>
+      <div class="token-ring-wrap">
+        <div class="token-chart">
+          <svg viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg">
+            <!-- donut segments using stroke-dasharray -->
+            <circle cx="70" cy="70" r="50" fill="none" stroke="#f0f0f0" stroke-width="20"/>
+            <!-- Community 40% -->
+            <circle cx="70" cy="70" r="50" fill="none" stroke="#FFD600" stroke-width="20"
+              stroke-dasharray="125.7 188.5" stroke-dashoffset="0" transform="rotate(-90 70 70)"/>
+            <!-- Ecosystem 25% -->
+            <circle cx="70" cy="70" r="50" fill="none" stroke="#F9A825" stroke-width="20"
+              stroke-dasharray="78.5 235.6" stroke-dashoffset="-125.7" transform="rotate(-90 70 70)"/>
+            <!-- Team 20% -->
+            <circle cx="70" cy="70" r="50" fill="none" stroke="#0A0A0A" stroke-width="20"
+              stroke-dasharray="62.8 251.3" stroke-dashoffset="-204.2" transform="rotate(-90 70 70)"/>
+            <!-- Reserve 15% -->
+            <circle cx="70" cy="70" r="50" fill="none" stroke="#555" stroke-width="20"
+              stroke-dasharray="47.1 267" stroke-dashoffset="-267" transform="rotate(-90 70 70)"/>
+          </svg>
+          <div class="token-center">
+            <div class="token-center-value">ERA</div>
+            <div class="token-center-label">TOKEN</div>
+          </div>
+        </div>
+      </div>
+      <div class="token-legend">
+        <div class="legend-row">
+          <div class="legend-dot-label">
+            <div class="legend-dot" style="background:#FFD600"></div>
+            <span class="legend-name">Community</span>
+          </div>
+          <span class="legend-pct">40%</span>
+        </div>
+        <div class="legend-row">
+          <div class="legend-dot-label">
+            <div class="legend-dot" style="background:#F9A825"></div>
+            <span class="legend-name">Ecosystem</span>
+          </div>
+          <span class="legend-pct">25%</span>
+        </div>
+        <div class="legend-row">
+          <div class="legend-dot-label">
+            <div class="legend-dot" style="background:#0A0A0A"></div>
+            <span class="legend-name">Team</span>
+          </div>
+          <span class="legend-pct">20%</span>
+        </div>
+        <div class="legend-row">
+          <div class="legend-dot-label">
+            <div class="legend-dot" style="background:#555"></div>
+            <span class="legend-name">Reserve</span>
+          </div>
+          <span class="legend-pct">15%</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-grid">
+    <div class="about-text reveal">
+      <div class="section-label">About ERA MEDIA</div>
+      <h2 class="section-title">WE BUILD<br>TOMORROW'S<br>NARRATIVE</h2>
+      <p>ERA MEDIA is a forward-thinking digital media brand at the intersection of content, community, and Web3. We craft compelling narratives that resonate across platforms and generations.</p>
+      <p>From tokenomic strategy to social media mastery, we help projects and individuals build lasting digital presence with precision and creativity.</p>
+    </div>
+    <div class="about-stats reveal">
+      <div class="stat-box">
+        <div class="stat-value">500+</div>
+        <div class="stat-label">Projects Covered</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-value">50K+</div>
+        <div class="stat-label">Community Reach</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-value">3YRS</div>
+        <div class="stat-label">In The Industry</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-value">100+</div>
+        <div class="stat-label">Tokens Analyzed</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services">
+  <div style="max-width:1100px;margin:0 auto;">
+    <div class="section-label reveal">What We Do</div>
+    <h2 class="section-title reveal">OUR<br>SERVICES</h2>
+    <div class="services-grid">
+      <div class="service-card reveal">
+        <div class="service-icon">📡</div>
+        <div class="service-name">Media Strategy</div>
+        <p class="service-desc">Crafting coherent, impactful media narratives for Web3 projects, DeFi protocols, and digital brands across all major channels.</p>
+      </div>
+      <div class="service-card reveal">
+        <div class="service-icon">🪙</div>
+        <div class="service-name">Tokenomics Review</div>
+        <p class="service-desc">Deep-dive analysis of token distribution, vesting schedules, utility mechanics, and economic sustainability for blockchain projects.</p>
+      </div>
+      <div class="service-card reveal">
+        <div class="service-icon">📢</div>
+        <div class="service-name">Community Growth</div>
+        <p class="service-desc">Building and scaling engaged communities on Telegram, X (Twitter), and Discord with organic strategies that convert and retain.</p>
+      </div>
+      <div class="service-card reveal">
+        <div class="service-icon">✍️</div>
+        <div class="service-name">Content Creation</div>
+        <p class="service-desc">From Twitter threads and Telegram posts to long-form research reports — high-quality content that educates and engages your audience.</p>
+      </div>
+      <div class="service-card reveal">
+        <div class="service-icon">🔎</div>
+        <div class="service-name">Alpha Research</div>
+        <p class="service-desc">Identifying early-stage opportunities in emerging narratives, undervalued assets, and ecosystem developments before the crowd.</p>
+      </div>
+      <div class="service-card reveal">
+        <div class="service-icon">🤝</div>
+        <div class="service-name">Brand Partnerships</div>
+        <p class="service-desc">Connecting projects with the right collaborators, KOLs, and media platforms for mutual growth and maximum visibility.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TOKENOMICS -->
+<section id="tokenomics">
+  <div class="tknm-bg"></div>
+  <div class="floating-coins">
+    <div class="f-coin" style="left:8%;top:20%;animation-duration:8s">E</div>
+    <div class="f-coin" style="right:10%;top:60%;animation-duration:6s;animation-delay:2s">R</div>
+    <div class="f-coin" style="left:50%;bottom:15%;animation-duration:10s;animation-delay:1s">A</div>
+    <div class="f-coin" style="right:25%;top:25%;animation-duration:7s;animation-delay:3s">$</div>
+  </div>
+  <div style="max-width:1100px;margin:0 auto;position:relative;z-index:2;">
+    <div class="section-label reveal">Token Intelligence</div>
+    <h2 class="section-title reveal">TOKENOMICS<br>ANALYTICS</h2>
+    <div class="tknm-grid">
+      <div class="tknm-bars reveal" id="tknm-bars">
+        <div class="tknm-bar-row">
+          <div class="tknm-bar-header">
+            <span class="tknm-bar-name">Community & Rewards</span>
+            <span class="tknm-bar-pct">40%</span>
+          </div>
+          <div class="tknm-bar-track"><div class="tknm-bar-fill" data-width="40"></div></div>
+        </div>
+        <div class="tknm-bar-row">
+          <div class="tknm-bar-header">
+            <span class="tknm-bar-name">Ecosystem Growth</span>
+            <span class="tknm-bar-pct">25%</span>
+          </div>
+          <div class="tknm-bar-track"><div class="tknm-bar-fill" data-width="25"></div></div>
+        </div>
+        <div class="tknm-bar-row">
+          <div class="tknm-bar-header">
+            <span class="tknm-bar-name">Core Team</span>
+            <span class="tknm-bar-pct">20%</span>
+          </div>
+          <div class="tknm-bar-track"><div class="tknm-bar-fill" data-width="20"></div></div>
+        </div>
+        <div class="tknm-bar-row">
+          <div class="tknm-bar-header">
+            <span class="tknm-bar-name">Treasury Reserve</span>
+            <span class="tknm-bar-pct">15%</span>
+          </div>
+          <div class="tknm-bar-track"><div class="tknm-bar-fill" data-width="15"></div></div>
+        </div>
+      </div>
+      <div class="tknm-info reveal">
+        <div class="tknm-info-card">
+          <div class="tknm-info-label">Total Supply</div>
+          <div class="tknm-info-value">1,000,000,000</div>
+          <div class="tknm-info-sub">ERA Tokens · Fixed Supply</div>
+        </div>
+        <div class="tknm-info-card">
+          <div class="tknm-info-label">Token Standard</div>
+          <div class="tknm-info-value">ERC-20</div>
+          <div class="tknm-info-sub">Ethereum Compatible · Multi-Chain</div>
+        </div>
+        <div class="tknm-info-card">
+          <div class="tknm-info-label">Vesting Period</div>
+          <div class="tknm-info-value">24 MONTHS</div>
+          <div class="tknm-info-sub">Gradual unlock · Community first</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONNECT -->
+<section id="connect">
+  <div class="section-label">Find Us Online</div>
+  <h2 class="section-title">LET'S<br>CONNECT</h2>
+  <p class="connect-desc">Follow ERA MEDIA on our social channels for the latest alpha, media breakdowns, and Web3 insights delivered daily.</p>
+  <div class="social-links">
+    <a href="https://x.com/mrshipsol" target="_blank" class="social-btn">
+      <!-- X / Twitter icon -->
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.748l7.73-8.835L2.012 2.25h6.894l4.262 5.633zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+      </svg>
+      @mrshipsol
+    </a>
+    <a href="https://t.me/zekcrom" target="_blank" class="social-btn">
+      <!-- Telegram icon -->
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+      </svg>
+      t.me/zekcrom
+    </a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  &copy; 2025 <span>ERA MEDIA</span> — All Rights Reserved · Crafted with purpose
+</footer>
+
+<script>
+  // Custom cursor
+  const cur = document.getElementById('cursor');
+  const ring = document.getElementById('cursor-ring');
+  document.addEventListener('mousemove', e => {
+    cur.style.left = e.clientX + 'px';
+    cur.style.top = e.clientY + 'px';
+    ring.style.left = e.clientX + 'px';
+    ring.style.top = e.clientY + 'px';
+  });
+  document.querySelectorAll('a, button').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      cur.style.width = '22px'; cur.style.height = '22px';
+      ring.style.width = '54px'; ring.style.height = '54px';
+    });
+    el.addEventListener('mouseleave', () => {
+      cur.style.width = '14px'; cur.style.height = '14px';
+      ring.style.width = '36px'; ring.style.height = '36px';
+    });
+  });
+
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('visible'), i * 80);
+        obs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  reveals.forEach(r => obs.observe(r));
+
+  // Animate tokenomics bars when visible
+  const barsSection = document.getElementById('tknm-bars');
+  let barsAnimated = false;
+  const barsObs = new IntersectionObserver(entries => {
+    if (entries[0].isIntersecting && !barsAnimated) {
+      barsAnimated = true;
+      document.querySelectorAll('.tknm-bar-fill').forEach(bar => {
+        bar.style.width = bar.dataset.width + '%';
+      });
+    }
+  }, { threshold: 0.3 });
+  barsObs.observe(barsSection);
+
+  // Nav active scroll
+  window.addEventListener('scroll', () => {
+    const nav = document.querySelector('nav');
+    nav.style.boxShadow = window.scrollY > 40 ? '0 4px 20px rgba(0,0,0,0.08)' : 'none';
+  });
+</script>
+</body>
+</html>
